@@ -1,0 +1,22 @@
+{
+  "name": "Restaurant Analytics",
+  "dataColors": [
+    "#E23744",
+    "#2D3047",
+    "#F4A261",
+    "#2A9D8F",
+    "#8D99AE",
+    "#E9C46A",
+    "#6D597A",
+    "#264653"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#2D3047",
+  "tableAccent": "#E23744",
+  "good": "#2A9D8F",
+  "neutral": "#E9C46A",
+  "bad": "#E23744",
+  "maximum": "#E23744",
+  "center": "#F4A261",
+  "minimum": "#FCE8EA"
+}

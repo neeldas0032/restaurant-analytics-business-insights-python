@@ -1,0 +1,80 @@
+// =====================================================================
+// DAX measures for the Restaurant Analytics Power BI dashboard
+// Create each one with: Home > New measure, paste ONE block, press Enter.
+// Put them all in the "restaurants" table (or a "_Measures" table).
+// =====================================================================
+
+// ---------- Core KPIs ----------
+
+Total Restaurants =
+COUNTROWS ( restaurants )
+
+Rated Restaurants =
+CALCULATE ( [Total Restaurants], restaurants[Is Rated] = "Yes" )
+
+% Rated =
+DIVIDE ( [Rated Restaurants], [Total Restaurants] )
+
+// Unrated restaurants have a blank Rating, so AVERAGE ignores them automatically
+Avg Rating =
+AVERAGE ( restaurants[Rating] )
+
+Total Votes =
+SUM ( restaurants[Votes] )
+
+// Rating weighted by number of votes (more votes = more trustworthy rating)
+Weighted Avg Rating =
+DIVIDE (
+    SUMX ( restaurants, restaurants[Rating] * restaurants[Votes] ),
+    CALCULATE ( SUM ( restaurants[Votes] ), restaurants[Is Rated] = "Yes" )
+)
+
+// ---------- Services ----------
+
+% Online Delivery =
+DIVIDE (
+    CALCULATE ( [Total Restaurants], restaurants[Has Online Delivery] = "Yes" ),
+    [Total Restaurants]
+)
+
+% Table Booking =
+DIVIDE (
+    CALCULATE ( [Total Restaurants], restaurants[Has Table Booking] = "Yes" ),
+    [Total Restaurants]
+)
+
+% Chain Outlets =
+DIVIDE (
+    CALCULATE ( [Total Restaurants], restaurants[Is Chain] = "Yes" ),
+    [Total Restaurants]
+)
+
+// ---------- Cost ----------
+
+Median Cost for Two (USD) =
+MEDIAN ( restaurants[Cost for Two (USD)] )
+
+Avg Cost for Two (Local) =
+AVERAGE ( restaurants[Cost for Two (Local)] )
+
+// ---------- Cuisine (uses the bridge table) ----------
+
+Restaurants per Cuisine =
+DISTINCTCOUNT ( restaurant_cuisines[Restaurant ID] )
+
+// ---------- Quality ----------
+
+% Excellent (4.5+) =
+DIVIDE (
+    CALCULATE ( [Total Restaurants], restaurants[Rating] >= 4.5 ),
+    [Rated Restaurants]
+)
+
+// Dynamic title text for cards / headers
+Selection Title =
+"Showing " & FORMAT ( [Total Restaurants], "#,0" ) & " restaurants in "
+    & IF (
+        ISFILTERED ( restaurants[Country] ),
+        CONCATENATEX ( VALUES ( restaurants[Country] ), restaurants[Country], ", " ),
+        "all countries"
+    )
